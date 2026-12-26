@@ -1,0 +1,49 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  HOMEBREW_NO_ANALYTICS: 1
+  HOMEBREW_NO_ENV_HINTS: 1
+  FORMULA: jdc-projects/tap/md-export
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      # It also makes this commit the tap.
+      - uses: Homebrew/actions/setup-homebrew@adc387859055a3361ce97cd8b835d79563269a3f # main
+      - run: brew install "$FORMULA"
+      - run: brew style jdc-projects/tap
+      - run: brew audit --strict "$FORMULA"
+      - run: brew test "$FORMULA"
+      - name: Upgrade, as if to a newer version
+        run: |
+          file=$(brew formula "$FORMULA")
+          sed -i.old 's/^  license .*/&\n  revision 1/' "$file"
+          rm "$file.old"
+          brew upgrade "$FORMULA"
+          brew list --versions md-export | grep _1
+          brew test "$FORMULA"
+      - name: Uninstall
+        run: |
+          brew uninstall md-export
+          ! command -v md-export
