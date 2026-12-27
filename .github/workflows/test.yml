@@ -17,22 +17,41 @@ env:
   HOMEBREW_NO_AUTO_UPDATE: 1
   HOMEBREW_NO_ANALYTICS: 1
   HOMEBREW_NO_ENV_HINTS: 1
-  FORMULA: jdc-projects/tap/md-export
 
 jobs:
+  list:
+    name: List the formulae
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      names: ${{ steps.list.outputs.names }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: list
+        run: |
+          names=$(basename -s .rb Formula/*.rb | jq -Rnc '[inputs]')
+          echo "names=$names" | tee -a "$GITHUB_OUTPUT"
+
   test:
-    name: Test (${{ matrix.os }})
+    name: Test ${{ matrix.name }} (${{ matrix.os }})
+    needs: list
     strategy:
       fail-fast: false
       matrix:
+        name: ${{ fromJSON(needs.list.outputs.names) }}
         os: [macos-latest, ubuntu-latest, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    env:
+      NAME: ${{ matrix.name }}
+      FORMULA: jdc-projects/tap/${{ matrix.name }}
     steps:
       # It also makes this commit the tap.
       - uses: Homebrew/actions/setup-homebrew@adc387859055a3361ce97cd8b835d79563269a3f # main
       - run: brew install "$FORMULA"
-      - run: brew style jdc-projects/tap
+      - run: brew style "$FORMULA"
       - run: brew audit --strict "$FORMULA"
       - run: brew test "$FORMULA"
       - name: Upgrade, as if to a newer version
@@ -41,9 +60,11 @@ jobs:
           sed -i.old 's/^  license .*/&\n  revision 1/' "$file"
           rm "$file.old"
           brew upgrade "$FORMULA"
-          brew list --versions md-export | grep _1
+          brew list --versions "$NAME" | grep _1
           brew test "$FORMULA"
       - name: Uninstall
         run: |
-          brew uninstall md-export
-          ! command -v md-export
+          programs=$(brew list "$FORMULA" | sed -n 's|.*/bin/||p')
+          [ -n "$programs" ]
+          brew uninstall "$NAME"
+          for program in $programs; do ! command -v "$program" || exit 1; done
