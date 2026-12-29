@@ -7,19 +7,19 @@ class MdExport < Formula
   on_macos do
     depends_on arch: :arm64
     on_arm do
-      url "https://github.com/jdc-projects/md-export/releases/download/v2.5.0/md-export-2.5.0-aarch64-apple-darwin.tar.gz"
-      sha256 "5a24b4f5bea0107e0339bcd6573380a83cfe18ae7bd48d326f0c279ef68b8fbf"
+      url "https://github.com/jdc-projects/md-export/releases/download/v2.5.1/md-export-2.5.1-aarch64-apple-darwin.tar.gz"
+      sha256 "fb0e4c59ad602257331af9ea8d8798f0dd7c68dc61c849ab9366d2e8e802ad06"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/jdc-projects/md-export/releases/download/v2.5.0/md-export-2.5.0-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "11573bb36b81ffa562fc09457def0353a05b092b53dc2fbb91963dec76b68996"
+      url "https://github.com/jdc-projects/md-export/releases/download/v2.5.1/md-export-2.5.1-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "8942252a4a1b6ff8445b7ea34650c00efbe8457e67b8cfd4d1573e6db9510f8c"
     end
     on_intel do
-      url "https://github.com/jdc-projects/md-export/releases/download/v2.5.0/md-export-2.5.0-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "856ec80cd5209fbd2cf685f4ad49aa05e0650b20c112ce6bc65d90e36cde5394"
+      url "https://github.com/jdc-projects/md-export/releases/download/v2.5.1/md-export-2.5.1-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "a8e24f175033e07cfe23b15bb4aa0dce8ca9e7afbcf07c0b9e9fb0fd36dc04ec"
     end
   end
 
